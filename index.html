@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Calendar - 自分特化イベントカレンダー</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <h1>📅 AI Calendar</h1>
+      <p class="subtitle">AIが整理し、あなたが決めて、そのまま動ける</p>
+    </header>
+
+    <!-- タブナビゲーション -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="interest">
+        <span class="tab-icon">🌐</span>
+        <span class="tab-label">興味イベント</span>
+        <span class="tab-badge" id="badge-interest">0</span>
+      </button>
+      <button class="tab-btn" data-tab="email">
+        <span class="tab-icon">📩</span>
+        <span class="tab-label">メール由来</span>
+        <span class="tab-badge" id="badge-email">0</span>
+      </button>
+      <button class="tab-btn" data-tab="line">
+        <span class="tab-icon">💬</span>
+        <span class="tab-label">LINE由来</span>
+        <span class="tab-badge" id="badge-line">0</span>
+      </button>
+      <button class="tab-btn" data-tab="confirmed">
+        <span class="tab-icon">✅</span>
+        <span class="tab-label">確定予定</span>
+        <span class="tab-badge" id="badge-confirmed">0</span>
+      </button>
+      <button class="tab-btn" data-tab="howto">
+        <span class="tab-icon">📖</span>
+        <span class="tab-label">使い方</span>
+      </button>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- ①〜③ タイムラインビュー -->
+      <section class="tab-panel active" id="panel-interest">
+        <div class="panel-header">
+          <h2>🌐 興味ベースイベント（未確定）</h2>
+          <button class="add-btn" onclick="openAddModal('interest')">＋ 追加</button>
+        </div>
+        <div class="timeline" id="timeline-interest"></div>
+        <div class="empty-state" id="empty-interest">
+          <p>まだイベントがありません</p>
+          <p class="hint">「＋ 追加」からイベントを登録してみましょう</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-email">
+        <div class="panel-header">
+          <h2>📩 メール由来イベント（未確定）</h2>
+          <button class="add-btn" onclick="openAddModal('email')">＋ 追加</button>
+        </div>
+        <div class="timeline" id="timeline-email"></div>
+        <div class="empty-state" id="empty-email">
+          <p>まだイベントがありません</p>
+          <p class="hint">「＋ 追加」からイベントを登録してみましょう</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-line">
+        <div class="panel-header">
+          <h2>💬 LINE由来予定（未確定）</h2>
+          <button class="add-btn" onclick="openAddModal('line')">＋ 追加</button>
+        </div>
+        <div class="timeline" id="timeline-line"></div>
+        <div class="empty-state" id="empty-line">
+          <p>まだ予定がありません</p>
+          <p class="hint">「＋ 追加」から予定を登録してみましょう</p>
+        </div>
+      </section>
+
+      <!-- ④ カレンダービュー -->
+      <section class="tab-panel" id="panel-confirmed">
+        <div class="panel-header">
+          <h2>✅ 確定予定</h2>
+          <div class="calendar-controls">
+            <button class="view-btn active" data-view="month" onclick="switchCalendarView('month')">月</button>
+            <button class="view-btn" data-view="week" onclick="switchCalendarView('week')">週</button>
+          </div>
+        </div>
+        <div class="calendar-nav">
+          <button onclick="navigateCalendar(-1)">◀</button>
+          <span id="calendar-title"></span>
+          <button onclick="navigateCalendar(1)">▶</button>
+          <button class="today-btn" onclick="navigateToToday()">今日</button>
+        </div>
+        <div id="calendar-view"></div>
+        <div class="empty-state" id="empty-confirmed" style="display:none;">
+          <p>確定予定はまだありません</p>
+          <p class="hint">①〜③のイベントから「確定する」で移動できます</p>
+        </div>
+      </section>
+
+      <!-- 使い方 -->
+      <section class="tab-panel" id="panel-howto">
+        <div class="howto-content">
+          <h2>📖 AI Calendar の使い方</h2>
+
+          <div class="howto-section">
+            <h3>💡 このアプリの考え方</h3>
+            <p>情報収集・整理はAIに任せて、あなたは<strong>「行く／やる」の最終判断だけ</strong>に集中できるカレンダーです。</p>
+            <div class="howto-flow">
+              <div class="flow-step">
+                <div class="flow-icon">📥</div>
+                <div class="flow-text">情報が入ってくる</div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-icon">🔍</div>
+                <div class="flow-text">検討する</div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-icon">✅</div>
+                <div class="flow-text">確定して動く</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="howto-section">
+            <h3>📋 4つのタブ</h3>
+            <div class="howto-card">
+              <span class="howto-badge web">🌐 興味イベント</span>
+              <p>Web・SNSなどで見つけたイベント。「行くかも」「気になる」段階のもの。</p>
+            </div>
+            <div class="howto-card">
+              <span class="howto-badge email">📩 メール由来</span>
+              <p>メールやPDFで届いた案内。研修、申請期限、セミナーなど。</p>
+            </div>
+            <div class="howto-card">
+              <span class="howto-badge line">💬 LINE由来</span>
+              <p>LINEの会話から出てきた約束。飲み会、遊び、お出かけなど。</p>
+            </div>
+            <div class="howto-card">
+              <span class="howto-badge confirmed">✅ 確定予定</span>
+              <p>「これは行く！」と決めたもの。月／週カレンダーで表示されます。</p>
+            </div>
+          </div>
+
+          <div class="howto-section">
+            <h3>🚀 基本の使い方</h3>
+            <div class="howto-steps">
+              <div class="howto-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <strong>予定を追加する</strong>
+                  <p>各タブの「＋ 追加」ボタンから手入力するか、右下の<strong>「🤖 AI抽出」</strong>ボタンでテキスト・PDFから自動抽出できます。</p>
+                </div>
+              </div>
+              <div class="howto-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <strong>検討する</strong>
+                  <p>🌐📩💬 のタブで予定を確認。タップすると詳細が見られます。</p>
+                </div>
+              </div>
+              <div class="howto-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <strong>確定する</strong>
+                  <p>「✅ 確定する」を押すと、確定予定タブのカレンダーに移動します。</p>
+                </div>
+              </div>
+              <div class="howto-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <strong>当日、動く</strong>
+                  <p>確定予定の月／週表示で予定を確認。タップすると場所の地図リンクも見られます。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="howto-section">
+            <h3>🤖 AI抽出の使い方</h3>
+            <p>右下の「🤖 AI抽出」ボタンを押して：</p>
+            <div class="howto-steps">
+              <div class="howto-step">
+                <div class="step-number">📝</div>
+                <div class="step-content">
+                  <strong>テキスト貼り付け</strong>
+                  <p>メール本文、イベント告知、LINEの会話などをコピペ。日時・場所・料金・URLを自動で読み取ります。</p>
+                </div>
+              </div>
+              <div class="howto-step">
+                <div class="step-number">📄</div>
+                <div class="step-content">
+                  <strong>PDF読み込み</strong>
+                  <p>PDFファイルをドラッグ＆ドロップ。案内状や申込書から情報を抽出します。</p>
+                </div>
+              </div>
+            </div>
+            <p class="howto-note">抽出後は確認画面で内容を修正してから追加できるので、安心です。</p>
+          </div>
+
+          <div class="howto-section">
+            <h3>🏷️ 情報元アイコンの見方</h3>
+            <table class="howto-table">
+              <tr><td>🌐</td><td>Web / SNS で見つけた情報</td></tr>
+              <tr><td>📩</td><td>メール / PDF から取り込んだ情報</td></tr>
+              <tr><td>💬</td><td>LINE の会話から拾った情報</td></tr>
+            </table>
+            <p>確定予定に移動しても、元の情報元アイコンはそのまま残ります。「どこから来た予定か」がいつでも分かります。</p>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- AI抽出フローティングボタン -->
+    <button class="fab-extract" onclick="openExtractModal()" title="テキスト・PDFから予定を抽出">
+      🤖 AI抽出
+    </button>
+
+    <!-- AI抽出モーダル -->
+    <div class="modal-overlay" id="extractModal">
+      <div class="modal modal-wide">
+        <div class="modal-header">
+          <h3>🤖 テキスト・PDFから予定を自動抽出</h3>
+          <button class="close-btn" onclick="closeExtractModal()">✕</button>
+        </div>
+        <div class="extract-body">
+          <!-- 入力エリア -->
+          <div class="extract-input" id="extract-input-area">
+            <div class="extract-tabs">
+              <button class="extract-tab active" data-mode="text" onclick="switchExtractMode('text')">📝 テキスト貼り付け</button>
+              <button class="extract-tab" data-mode="pdf" onclick="switchExtractMode('pdf')">📄 PDF読み込み</button>
+            </div>
+
+            <div class="extract-mode active" id="mode-text">
+              <textarea id="extract-text" rows="10" placeholder="メール本文、LINE会話、イベント告知などを貼り付けてください。&#10;&#10;例：&#10;4月5日（土）14:00〜17:00&#10;場所：東京国立博物館 本館&#10;入場料：1,000円&#10;茶器の特別展示を開催します。"></textarea>
+              <div class="extract-source-select">
+                <label>情報元：</label>
+                <select id="extract-source">
+                  <option value="interest">🌐 Web/SNS</option>
+                  <option value="email">📩 メール</option>
+                  <option value="line">💬 LINE</option>
+                </select>
+              </div>
+              <button class="btn-extract" onclick="handleExtractText()">🔍 抽出する</button>
+            </div>
+
+            <div class="extract-mode" id="mode-pdf">
+              <div class="pdf-drop-zone" id="pdfDropZone">
+                <div class="drop-icon">📄</div>
+                <p>PDFファイルをドロップ</p>
+                <p class="hint">またはクリックして選択</p>
+                <input type="file" id="pdfFileInput" accept=".pdf" style="display:none" onchange="handlePdfSelect(event)">
+              </div>
+              <div id="pdf-status" class="pdf-status"></div>
+              <button class="btn-extract" id="btn-extract-pdf" onclick="handleExtractPdf()" style="display:none">🔍 抽出する</button>
+            </div>
+          </div>
+
+          <!-- 抽出結果エリア -->
+          <div class="extract-results" id="extract-results" style="display:none">
+            <h4>📋 抽出結果</h4>
+            <p class="extract-hint">内容を確認・修正してから追加できます</p>
+            <div id="extracted-events-list"></div>
+            <div class="extract-actions">
+              <button class="btn-cancel" onclick="backToInput()">← 戻る</button>
+              <button class="btn-submit" onclick="addAllExtracted()">すべて追加</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- イベント追加モーダル -->
+    <div class="modal-overlay" id="addModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="modal-title">イベント追加</h3>
+          <button class="close-btn" onclick="closeAddModal()">✕</button>
+        </div>
+        <form id="addForm" onsubmit="handleAddEvent(event)">
+          <input type="hidden" id="form-source" value="">
+          <input type="hidden" id="form-edit-id" value="">
+
+          <div class="form-group">
+            <label>タイトル <span class="required">*</span></label>
+            <input type="text" id="form-title" required placeholder="イベント名">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>開始日時 <span class="required">*</span></label>
+              <input type="datetime-local" id="form-start" required>
+            </div>
+            <div class="form-group">
+              <label>終了日時</label>
+              <input type="datetime-local" id="form-end">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>場所</label>
+            <input type="text" id="form-location" placeholder="場所・会場名">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>料金</label>
+              <input type="text" id="form-price" placeholder="無料 / ¥1,000 など">
+            </div>
+            <div class="form-group">
+              <label>申込期限</label>
+              <input type="datetime-local" id="form-deadline">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>URL</label>
+            <input type="url" id="form-url" placeholder="https://...">
+          </div>
+
+          <div class="form-group">
+            <label>メモ</label>
+            <textarea id="form-memo" rows="3" placeholder="メモ・備考"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" onclick="closeAddModal()">キャンセル</button>
+            <button type="submit" class="btn-submit">追加</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- イベント詳細モーダル -->
+    <div class="modal-overlay" id="detailModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="detail-title"></h3>
+          <button class="close-btn" onclick="closeDetailModal()">✕</button>
+        </div>
+        <div id="detail-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF.js (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+  <script src="extractor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
