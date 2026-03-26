@@ -7,7 +7,21 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="app">
+  <!-- パスワードロック画面 -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <h2>AI Calendar</h2>
+      <p>パスワードを入力してください</p>
+      <form onsubmit="return handleUnlock(event)">
+        <input type="password" id="lock-password" placeholder="パスワード" autocomplete="off">
+        <button type="submit">ログイン</button>
+      </form>
+      <p class="lock-error" id="lock-error"></p>
+    </div>
+  </div>
+
+  <div id="app" style="display:none">
     <!-- ヘッダー -->
     <header class="app-header">
       <h1>📅 AI Calendar</h1>
@@ -350,6 +364,36 @@
       </div>
     </div>
   </div>
+
+  <!-- パスワードロック -->
+  <script>
+    const PASS_HASH = 'd94b20a3'; // 簡易ハッシュ
+    function simpleHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      }
+      return (h >>> 0).toString(16);
+    }
+    function handleUnlock(e) {
+      e.preventDefault();
+      const pw = document.getElementById('lock-password').value;
+      if (simpleHash(pw) === PASS_HASH) {
+        sessionStorage.setItem('ai-cal-auth', '1');
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('app').style.display = '';
+        return false;
+      }
+      document.getElementById('lock-error').textContent = 'パスワードが違います';
+      document.getElementById('lock-password').value = '';
+      return false;
+    }
+    // セッション中は再入力不要
+    if (sessionStorage.getItem('ai-cal-auth') === '1') {
+      document.getElementById('lock-screen').style.display = 'none';
+      document.getElementById('app').style.display = '';
+    }
+  </script>
 
   <!-- PDF.js (CDN) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
